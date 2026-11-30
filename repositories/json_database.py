@@ -8,10 +8,9 @@ from contextlib import contextmanager
 class JsonDatabase:
     """Unico punto de lectura y escritura del archivo JSON."""
 
-    _lock = threading.RLock()
-
     def __init__(self, path):
         self.path = path
+        self._lock = threading.RLock()
 
     def read(self):
         with self._lock:

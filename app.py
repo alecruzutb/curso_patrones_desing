@@ -4,8 +4,10 @@ from endpoints.products import ProductsResource
 from endpoints.auth import AuthenticationResource
 from endpoints.categories import CategoriesResource
 from endpoints.favorites import FavoritesResource
+from config import Config
 
 app = Flask(__name__)
+app.config.from_object(Config)
 api = Api(app)
 
 import json
@@ -21,5 +23,5 @@ api.add_resource(CategoriesResource, '/categories', '/categories/<int:category_i
 api.add_resource(FavoritesResource, '/favorites')
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=app.config['DEBUG'])
 

@@ -1,129 +1,50 @@
-# Description
+# API de catálogo
 
-The following is a simple implementation of a REST API with poor coding practices and no software design. Try to improve this code by applying everything you've learned about software design patterns, clean code, and SOLID principles.
-Informacion
-# How to Run
+API REST sencilla (Flask + Flask-RESTful) para productos, categorías y favoritos, con datos en `db.json`. El análisis y la refactorización están descritos en [REFLECTION.md](REFLECTION.md).
 
-1. **Download Python** from [Python Official Website](https://www.python.org/downloads/).
+## Cómo ejecutar
 
-2. **Install Python** and set up the environment variable.
+```bash
+python -m venv venv
+source venv/Scripts/activate      # Windows (Git Bash)
+# source venv/bin/activate        # Linux / macOS
+pip install -r requirements.txt
+python app.py
+```
 
-3. **Open Git Bash.** I recommend using Git Bash for the following steps.
+La API queda en `http://127.0.0.1:5000`.
 
-4. **Clone this repository** or unzip the folder and go to the folder
+## Pruebas
 
-5. **Create a virtual environment** using the following command:
-   ```
-   python -m venv venv
-   ```
+```bash
+python -m pytest
+```
 
-6. **Activate the virtual environment** with this command:
-   ```
-   source venv/bin/activate
-   ```
+## Configuración (opcional)
 
-7. **Install Flask** by running:
-   ```
-   pip install Flask
-   ```
+| Variable | Valor por defecto |
+|---|---|
+| `DATABASE_PATH` | `db.json` del proyecto |
+| `API_USERNAME` | `student` |
+| `API_PASSWORD` | `desingp` |
+| `API_TOKEN` | `abcd1234` |
+| `FLASK_DEBUG` | `0` (use `1` para depurar) |
 
-8. **Install Flask-RESTful** with the following command:
-   ```
-   pip install flask_restful
-   ```
+## Endpoints
 
-9. **Download Insomnia** from [Insomnia Website](https://insomnia.rest/download) or Postman
+Todos, excepto `/auth`, requieren el encabezado `Authorization: <token>`. Los cuerpos se envían en JSON.
 
-
-10. **Run** the Flask app with this command:
-    ```
-    python app.py
-    ```
-
-11. **Use Insomnia** or Postman to make requests to the URL provided by the Python app.
-
-Certainly, here are the improved and corrected steps for your API endpoints:
-
-# Endpoints
-
-1. **Login**: Returns a fake token for authentication.
-    - **Method**: POST
-    - **Path**: /auth
-
-2. **Products**:
-
-   - **Get Products**
-     ```
-     {
-         "method": "GET",
-         "path": "/products",
-         "authToken": "required"
-     }
-     ```
-
-   - **Get Product**
-     ```
-     {
-         "method": "GET",
-         "path": "/products/productId",
-         "authToken": "required"
-     }
-     ```
-
-   - **Get Products by Category**
-     ```
-     {
-         "method": "GET",
-         "path": "/products?category=categoryName",
-         "authToken": "required"
-     }
-     ```
-
-   - **Create Product**
-     ```
-     {
-         "method": "POST",
-         "path": "/products",
-         "authToken": "required",
-         "body": {
-             "name": "nameProduct",
-             "category": "categoryProduct",
-             "price": 9
-         }
-     }
-     ```
-
-3. **Categories**
-
-   - **Get Categories**
-     ```
-     {
-         "method": "GET",
-         "path": "/categories",
-         "authToken": "required"
-     }
-     ```
-
-   - **Create Category**
-     ```
-     {
-         "method": "POST",
-         "path": "/categories",
-         "authToken": "required",
-         "body": {
-             "name": "nameProduct"
-         }
-     }
-     ```
-
-   - **Delete Category**
-     ```
-     {
-         "method": "DELETE",
-         "path": "/categories",
-         "authToken": "required",
-         "body": {
-             "name": "nameProduct"
-         }
-     }
-     ```
+| Método | Ruta | Cuerpo | Respuestas |
+|---|---|---|---|
+| POST | `/auth` | `{"username": "...", "password": "..."}` | 200, 401 |
+| GET | `/products` | | 200 |
+| GET | `/products?category=nombre` | | 200 |
+| GET | `/products/<id>` | | 200, 404 |
+| POST | `/products` | `{"name": "...", "category": "...", "price": 9}` | 201, 400 |
+| GET | `/categories` | | 200 |
+| GET | `/categories/<id>` | | 200, 404 |
+| POST | `/categories` | `{"name": "..."}` | 201, 400 |
+| DELETE | `/categories` | `{"name": "..."}` | 200, 400, 404 |
+| GET | `/favorites` | | 200 |
+| POST | `/favorites` | `{"user_id": 1, "product_id": 1}` | 201, 400, 404 |
+| DELETE | `/favorites` | `{"user_id": 1, "product_id": 1}` | 200, 400, 404 |

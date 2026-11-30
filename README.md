@@ -1,7 +1,7 @@
 # Description
 
 The following is a simple implementation of a REST API with poor coding practices and no software design. Try to improve this code by applying everything you've learned about software design patterns, clean code, and SOLID principles.
-
+Informacion
 # How to Run
 
 1. **Download Python** from [Python Official Website](https://www.python.org/downloads/).

@@ -1,38 +1,31 @@
+from flask import current_app, request
 from flask_restful import Resource, reqparse
-import json
-from flask import request
+
+from repositories.json_database import JsonDatabase
+from repositories.products import ProductRepository
 from utils.auth import token_required
-from utils.database_connection import DatabaseConnection
 
 
 class ProductsResource(Resource):
     method_decorators = [token_required]
 
     def __init__(self):
-       
-        self.db = DatabaseConnection('db.json')
-        self.db.connect()
+        database = JsonDatabase(current_app.config['DATABASE_PATH'])
+        self.products = ProductRepository(database)
 
-        self.products = self.db.get_products()
-        self.parser = reqparse.RequestParser()
-        
     def get(self, product_id=None):
-        args = self.parser.parse_args()
         category_filter = request.args.get('category')
-      
 
         if category_filter:
-            filtered_products = [p for p in self.products if p['category'].lower() == category_filter.lower()]
-            return filtered_products 
-        
+            return self.products.find_by_category(category_filter)
+
         if product_id is not None:
-            product = next((p for p in self.products if p['id'] == product_id), None)
-            if product is not None:
-                return product
-            else:
+            product = self.products.get_by_id(product_id)
+            if product is None:
                 return {'message': 'Product not found'}, 404
-              
-        return self.products
+            return product
+
+        return self.products.all()
 
     def post(self):
         parser = reqparse.RequestParser()
@@ -40,16 +33,5 @@ class ProductsResource(Resource):
         parser.add_argument('category', type=str, required=True, help='Category of the product')
         parser.add_argument('price', type=float, required=True, help='Price of the product')
 
-        args = parser.parse_args()
-        new_product = {
-            'id': len(self.products) + 1,
-            'name': args['name'],
-            'category': args['category'],
-            'price': args['price']
-        }
-
-        self.products.append(new_product)
-        self.db.add_product(new_product)
-        return {'mensaje': 'Product added', 'product': new_product}, 201
-
-
+        product = self.products.add(dict(parser.parse_args()))
+        return {'message': 'Product added', 'product': product}, 201

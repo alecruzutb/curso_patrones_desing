@@ -1,76 +1,45 @@
-from flask import Flask, request
-from flask_restful import Resource, Api, reqparse
-import json
+from flask import current_app
+from flask_restful import Resource, reqparse
+
+from repositories.categories import CategoryRepository
+from repositories.json_database import JsonDatabase
 from utils.auth import token_required
-from utils.database_connection import DatabaseConnection
 
 
 class CategoriesResource(Resource):
     method_decorators = [token_required]
 
     def __init__(self):
-
-        self.db = DatabaseConnection('db.json')
-        self.db.connect()
-
-        self.categories_data = self.db.get_categories()
-        self.parser = reqparse.RequestParser()
+        database = JsonDatabase(current_app.config['DATABASE_PATH'])
+        self.categories = CategoryRepository(database)
 
     def get(self, category_id=None):
-
         if category_id is not None:
-            category = next((p for p in self.categories_data if p['id'] == category_id), None)
-            if category is not None:
-                return category
-            else:
+            category = self.categories.get_by_id(category_id)
+            if category is None:
                 return {'message': 'Category not found'}, 404
-         
-        return self.categories_data 
+            return category
+
+        return self.categories.all()
 
     def post(self):
-
-        self.parser.add_argument('name', type=str, required=True, help='Name of the category')
- 
-        args = self.parser.parse_args()
-        print("*****",args)
-        new_category_name = args['name']
-        if not new_category_name:
+        name = self._parse_name()
+        if not name:
             return {'message': 'Category name is required'}, 400
-
-        categories = self.categories_data
-        if new_category_name in categories:
+        if self.categories.add_unique(name) is None:
             return {'message': 'Category already exists'}, 400
-
-        new_category = {
-                'id': len(self.categories_data) + 1,
-                'name': new_category_name
-        }
-
-        categories.append(new_category)
-        self.categories_data = categories
-        
-        self.db.add_category(new_category)
-
         return {'message': 'Category added successfully'}, 201
 
     def delete(self):
-
-        args = self.parser.parse_args()
-        self.parser.add_argument('name', type=str, required=True, help='Name of the category')
-        args = self.parser.parse_args()
-        category_name = args['name']
- 
-        if not category_name:
+        name = self._parse_name()
+        if not name:
             return {'message': 'Category name is required'}, 400
-
-        category_to_remove = next((cat for cat in self.categories_data if cat["name"] == category_name), None)
-
-        if category_to_remove is None:
+        if not self.categories.remove_by_name(name):
             return {'message': 'Category not found'}, 404
-        else:
-            categories = [cat for cat in self.categories_data if cat["name"] != category_to_remove]
-            self.categories_data = categories
-            self.db.remove_category(category_name)
+        return {'message': 'Category removed successfully'}, 200
 
-            return {'message': 'Category removed successfully'}, 200
-
+    @staticmethod
+    def _parse_name():
+        parser = reqparse.RequestParser()
+        parser.add_argument('name', type=str, required=True, help='Name of the category')
+        return parser.parse_args()['name']

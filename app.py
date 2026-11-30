@@ -10,10 +10,6 @@ app = Flask(__name__)
 app.config.from_object(Config)
 api = Api(app)
 
-import json
-with open('db.json', 'r') as file:
-    products = json.load(file)
-
 api.add_resource( AuthenticationResource,'/auth')
 
 api.add_resource(ProductsResource, '/products', '/products/<int:product_id>') 
